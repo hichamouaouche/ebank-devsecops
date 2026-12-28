@@ -1,0 +1,33 @@
+# Mesure « avant » : dépendances, images et Dockerfiles tels qu'au départ (tag baseline). Ne publie rien.
+name: Mesure des dépendances et des images
+
+on:
+  push:
+    branches: ['lab/etat-initial-**']
+
+permissions:
+  contents: read
+
+jobs:
+  mesure:
+    name: Analyse (état initial)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: '*/pom.xml'
+      - name: Installer Trivy et Syft (empreintes vérifiées)
+        run: scripts/ci/installer-outils.sh "$RUNNER_TEMP" && echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Construire et analyser
+        run: scripts/ci/mesurer.sh . reports
+      - name: Résumer et prioriser
+        run: python3 scripts/ci/vulns.py reports
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: rapports-etat-initial
+          path: reports/
