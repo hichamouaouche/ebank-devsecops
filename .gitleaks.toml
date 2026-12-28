@@ -29,3 +29,9 @@ regexes = ['''^(hicham|yassmine|aziz|hajar|youssef|conseiller1|admin1|analyste1)
 [[allowlists]]
 description = "Libellés traduits du thème Keycloak"
 paths = ['''infra/keycloak/themes/.*/messages/.*\.properties$''']
+
+# Faux positifs : références à une variable d'environnement, et non des valeurs.
+# "?lancer" vient de la syntaxe Compose ${VARIABLE:?lancer ...} (variable obligatoire).
+[[allowlists]]
+description = "Lecture d'une variable d'environnement"
+regexes = ['''^\?lancer$''', '''^os\.environ\[''']
