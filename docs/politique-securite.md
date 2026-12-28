@@ -6,8 +6,13 @@
 |---|---|---|---|
 | SAST | Semgrep | au moins un résultat `ERROR`, `HIGH` ou `CRITICAL` | `WARNING`, `INFO` : affichés dans le résumé, à traiter |
 | Secrets | Gitleaks | au moins un secret hors exception documentée | aucune : tout secret bloque |
+| Dépendances | Trivy | une vulnérabilité `CRITICAL`, ou exploitée activement (CISA KEV), **qui a un correctif** | les autres : matrice de priorisation P1/P2/P3 |
+| Images | Trivy | même règle, sur les paquets système et applicatifs de l'image construite | idem |
 
-Les deux portes échouent aussi quand le rapport est absent ou illisible.
+Une vulnérabilité sans correctif ne bloque pas (rien ne pourrait ouvrir la porte) : elle reste visible dans la
+matrice et doit être réévaluée.
+
+Toutes les portes échouent aussi quand un rapport est absent ou illisible.
 Les rapports sont archivés avant l'évaluation de la porte : ils restent consultables après un blocage.
 
 Implémentation : [`scripts/ci/porte.py`](../scripts/ci/porte.py), appelé par

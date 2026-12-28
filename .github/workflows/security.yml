@@ -1,12 +1,10 @@
-name: Sécurité - code et secrets
+name: Sécurité - code, secrets et dépendances
 
 on:
-  push:
-    branches: ['lab/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
-  # Sur main, ces analyses sont appelées par ci.yml : la publication des images les attend
+  # À chaque push (main et lab/**), ces analyses sont appelées par ci.yml : la publication les attend
   workflow_call:
 
 # Lecture seule : ces analyses n'ont besoin d'aucun droit d'écriture ni d'aucun secret
@@ -72,3 +70,40 @@ jobs:
           path: reports/
       - name: Porte de sécurité secrets
         run: python3 scripts/ci/porte.py gitleaks reports/gitleaks.json
+
+  dependances:
+    name: Dépendances et SBOM (Trivy, Syft)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: '*/pom.xml'
+      - name: Installer Trivy et Syft (empreintes vérifiées)
+        run: scripts/ci/installer-outils.sh "$RUNNER_TEMP" && echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Construire les jars
+        run: scripts/ci/construire-jars.sh reports
+      - name: Générer les SBOM CycloneDX
+        run: scripts/ci/sbom.sh reports
+      - name: Analyser les dépendances
+        run: |
+          trivy rootfs --quiet --scanners vuln --format json --output reports/deps-java.json reports/jars
+          trivy fs --quiet --scanners vuln --format json --output reports/deps-npm.json angular-front
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-cyclonedx
+          path: reports/sbom/
+      - name: Porte de sécurité dépendances
+        run: python3 scripts/ci/vulns.py reports --bloquer
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: rapport-dependances
+          path: |
+            reports/*.json
+            reports/matrice.csv
+            reports/trees/
+            reports/sbom-vulns/
