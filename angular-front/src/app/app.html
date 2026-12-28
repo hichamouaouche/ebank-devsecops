@@ -1,0 +1,135 @@
+@if (auth.user(); as user) {
+  <div class="shell" [class.menu-open]="menuOpen()">
+    <aside class="side" id="sidebar" aria-label="Navigation principale">
+      <a class="brand" routerLink="/" (click)="closeMenu()">
+        <span class="brand-mark" aria-hidden="true"><i class="bi bi-bank2"></i></span>
+        <span class="brand-name">E-Bank</span>
+      </a>
+
+      <nav class="nav-groups" (click)="closeMenu()">
+        @if (auth.isClient() || auth.isAdvisor()) {
+        <a class="side-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+          <i class="bi bi-house-door"></i> Accueil
+        </a>
+        }
+
+        @if (auth.isClient()) {
+          <div class="side-group">Mes demandes</div>
+          <a class="side-link" routerLink="/credits" routerLinkActive="active"><i class="bi bi-cash-coin"></i> Crédits</a>
+          <a class="side-link" routerLink="/notifications" routerLinkActive="active">
+            <i class="bi bi-bell"></i> Notifications
+            @if (notifications.unread() > 0) { <span class="count">{{ notifications.unread() }}</span> }
+          </a>
+          <div class="side-group">Canaux</div>
+          <a class="side-link" routerLink="/telegram" routerLinkActive="active"><i class="bi bi-telegram"></i> Mon Telegram</a>
+        }
+
+        @if (auth.isAnalyst()) {
+          <div class="side-group">Risque</div>
+          <a class="side-link" routerLink="/advisor/credits" routerLinkActive="active"><i class="bi bi-shield-check"></i> Gros crédits à valider</a>
+        }
+        @if (auth.isAdmin()) {
+          <div class="side-group">Conformité</div>
+          <a class="side-link" routerLink="/admin/dossiers" routerLinkActive="active"><i class="bi bi-person-check"></i> Dossiers à valider</a>
+        }
+        @if (auth.isPending()) {
+          <a class="side-link" routerLink="/ouverture-de-compte" routerLinkActive="active"><i class="bi bi-person-vcard"></i> Ouverture de compte</a>
+        }
+
+        @if (auth.isAdvisor()) {
+          <div class="side-group">Crédits</div>
+          <a class="side-link" routerLink="/advisor/credits" routerLinkActive="active"><i class="bi bi-inboxes"></i> Demandes de crédit</a>
+          <a class="side-link" routerLink="/advisor/dashboard" routerLinkActive="active"><i class="bi bi-bar-chart-line"></i> Tableau de bord</a>
+          <div class="side-group">Clientèle</div>
+          <a class="side-link" routerLink="/customers" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><i class="bi bi-people"></i> Clients</a>
+          <a class="side-link" routerLink="/customers/new" routerLinkActive="active"><i class="bi bi-person-plus"></i> Nouveau client</a>
+          <a class="side-link" routerLink="/accounts" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><i class="bi bi-wallet2"></i> Comptes</a>
+          <a class="side-link" routerLink="/accounts/new" routerLinkActive="active"><i class="bi bi-plus-square"></i> Nouveau compte</a>
+          <div class="side-group">Assistance</div>
+          <a class="side-link" routerLink="/chat" routerLinkActive="active"><i class="bi bi-stars"></i> Assistant IA</a>
+        }
+      </nav>
+
+      <div class="side-foot">
+        <i class="bi bi-shield-lock"></i>
+        <span>Connexion sécurisée<br /><small>Authentification Keycloak</small></span>
+      </div>
+    </aside>
+
+    <div class="scrim" (click)="closeMenu()"></div>
+
+    <div class="main">
+      <header class="top">
+        <button class="btn btn-sm menu-btn" type="button" (click)="menuOpen.set(!menuOpen())"
+                aria-controls="sidebar" [attr.aria-expanded]="menuOpen()" aria-label="Ouvrir le menu">
+          <i class="bi bi-list"></i>
+        </button>
+        @if (auth.isClient() || auth.isCreditStaff()) {
+        <form class="search" role="search" (submit)="search($event, q.value)">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input #q type="search" name="q" autocomplete="off"
+                 [placeholder]="auth.isCreditStaff() ? 'Rechercher une demande : référence ou client…' : 'Rechercher une demande par référence…'"
+                 aria-label="Rechercher une demande" />
+        </form>
+        }
+
+        <div class="top-actions">
+          <button class="btn btn-sm icon-btn" type="button" (click)="theme.toggle()"
+                  [attr.aria-label]="theme.theme() === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'">
+            <i class="bi" [class.bi-sun]="theme.theme() === 'dark'" [class.bi-moon-stars]="theme.theme() === 'light'"></i>
+          </button>
+          @if (auth.isClient()) {
+            <a class="btn btn-sm icon-btn position-relative" routerLink="/notifications" aria-label="Notifications">
+              <i class="bi bi-bell"></i>
+              @if (notifications.unread() > 0) { <span class="dot" aria-hidden="true"></span> }
+            </a>
+          }
+          <div class="dropdown">
+            <button class="user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <span class="avatar">{{ user.fullName.charAt(0) }}</span>
+              <span class="d-none d-sm-block text-start lh-sm">
+                <span class="d-block fw-semibold">{{ user.fullName }}</span>
+                <small class="text-body-secondary">{{ auth.roleLabel() }}</small>
+              </span>
+              <i class="bi bi-chevron-down small text-body-secondary"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li class="px-3 py-2">
+                <div class="fw-semibold">{{ user.fullName }}</div>
+                <div class="small text-body-secondary">{{ auth.roleLabel() }}</div>
+              </li>
+              <li><hr class="dropdown-divider" /></li>
+              <li>
+                <button class="dropdown-item text-danger" type="button" (click)="logout()">
+                  <i class="bi bi-box-arrow-right"></i> Se déconnecter
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <router-outlet />
+      </main>
+
+      <footer class="foot">E-Bank &copy; {{ year }} · Vos données restent sur nos serveurs, accessibles uniquement après authentification.</footer>
+    </div>
+  </div>
+
+  <div class="toasts" role="status" aria-live="polite">
+    @for (t of realtime.toasts(); track t.id) {
+      <div class="toast-card" [class]="'toast-card tone-' + t.tone">
+        <i class="bi" [class]="'bi ' + t.icon" aria-hidden="true"></i>
+        <div class="toast-body">
+          <b>{{ t.title }}</b>
+          <span>{{ t.text }}</span>
+          @if (t.link) { <a [routerLink]="t.link" (click)="realtime.dismiss(t.id)">Voir</a> }
+        </div>
+        <button type="button" class="toast-x" (click)="realtime.dismiss(t.id)" aria-label="Fermer"><i class="bi bi-x-lg"></i></button>
+      </div>
+    }
+  </div>
+} @else {
+  <router-outlet />
+}

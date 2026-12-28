@@ -1,0 +1,44 @@
+<section class="chat" aria-label="Conversation avec le bot E-Bank">
+  <header class="chat-head">
+    <span class="bot-avatar" aria-hidden="true"><i class="bi bi-bank2"></i></span>
+    <div class="flex-grow-1">
+      <div class="fw-semibold">Bot E-Bank</div>
+      <div class="chat-status"><span class="online" aria-hidden="true"></span> En ligne · même conversation que dans Telegram</div>
+    </div>
+    <button type="button" class="btn btn-sm head-btn" (click)="clear()" title="Effacer l'affichage de la conversation" aria-label="Effacer l'affichage">
+      <i class="bi bi-eraser"></i>
+    </button>
+  </header>
+
+  <div class="chat-body" #scroller role="log" aria-live="polite">
+    @for (l of lines(); track $index) {
+      <div class="msg" [class.me]="l.from === 'me'">
+        <div class="bubble">
+          <div class="txt">{{ l.text }}</div>
+          <time class="when">{{ hhmm(l.time) }}</time>
+        </div>
+      </div>
+    }
+    @if (sending()) {
+      <div class="msg"><div class="bubble typing" aria-label="Le bot écrit"><i></i><i></i><i></i></div></div>
+    }
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger py-2 small mx-3 mb-0">{{ error() }}</div>
+  }
+
+  <div class="quick" role="group" aria-label="Réponses rapides">
+    @for (s of suggestions(); track s.label) {
+      <button type="button" class="chip" [class.chip-primary]="s.primary" (click)="send(s.send)" [disabled]="sending()">{{ s.label }}</button>
+    }
+  </div>
+
+  <form class="composer" (ngSubmit)="send()">
+    <input class="form-control" name="draft" [(ngModel)]="draft" maxlength="200" autocomplete="off"
+           placeholder="Écrivez votre message…" aria-label="Votre message" />
+    <button class="btn btn-primary send" type="submit" [disabled]="sending() || !draft.trim()" aria-label="Envoyer">
+      <i class="bi bi-send-fill"></i>
+    </button>
+  </form>
+</section>
