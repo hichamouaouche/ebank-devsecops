@@ -1,0 +1,16 @@
+rules:
+  - id: ebank-cors-toutes-origines
+    languages: [yaml]
+    severity: ERROR
+    message: CORS ouvert à toutes les origines, limiter à l'adresse du front.
+    pattern: 'allowedOrigins: "*"'
+  - id: ebank-permit-all
+    languages: [java]
+    severity: ERROR
+    message: Toute requête non listée est acceptée sans authentification.
+    pattern: $HTTP.anyRequest().permitAll()
+  - id: ebank-memoire-conversation-partagee
+    languages: [java]
+    severity: ERROR
+    message: Tous les utilisateurs partagent la même mémoire de conversation.
+    pattern: $A.param(ChatMemory.CONVERSATION_ID, "default")
