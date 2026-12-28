@@ -10,8 +10,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * DÉFAUT VOLONTAIRE - branche de laboratoire, à ne jamais fusionner.
- * La saisie de l'utilisateur est concaténée dans la requête SQL (injection SQL).
+ * Branche de laboratoire, à ne jamais fusionner.
+ * Correction : la saisie est passée en paramètre, elle n'est plus interprétée comme du SQL.
  */
 @RestController
 @RequestMapping("/labo")
@@ -25,7 +25,6 @@ public class LaboRechercheController {
 
     @GetMapping("/clients")
     public List<Map<String, Object>> rechercher(@RequestParam String nom) {
-        String sql = "SELECT * FROM customer WHERE last_name = '" + nom + "'";
-        return jdbc.queryForList(sql);
+        return jdbc.queryForList("SELECT * FROM customer WHERE last_name = ?", nom);
     }
 }
