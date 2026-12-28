@@ -34,6 +34,9 @@ jobs:
         with:
           name: rapport-semgrep
           path: reports/
+      # Après l'archivage : le rapport reste disponible même quand la porte bloque
+      - name: Porte de sécurité SAST
+        run: python3 scripts/ci/porte.py semgrep reports/semgrep.json
 
   gitleaks:
     name: Secrets (Gitleaks)
@@ -43,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # tout l'historique Git est analysé
+          fetch-depth: 0 # tout l'historique de la branche est analysé
       - name: Installer Gitleaks (empreinte vérifiée)
         run: |
           base=https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS_VERSION
@@ -55,7 +58,9 @@ jobs:
         run: |
           mkdir -p reports
           # --redact : les valeurs des secrets n'apparaissent ni dans le journal ni dans le rapport
-          "$RUNNER_TEMP/gitleaks" git --redact --report-format json --report-path reports/gitleaks.json --exit-code 0 .
+          # HEAD seulement : un secret fictif d'une branche lab/** ne doit pas bloquer les autres branches
+          "$RUNNER_TEMP/gitleaks" git --log-opts="--full-history HEAD" \
+            --redact --report-format json --report-path reports/gitleaks.json --exit-code 0 .
       - name: Résumer les résultats
         run: python3 scripts/ci/resume.py gitleaks reports/gitleaks.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -63,3 +68,5 @@ jobs:
         with:
           name: rapport-gitleaks
           path: reports/
+      - name: Porte de sécurité secrets
+        run: python3 scripts/ci/porte.py gitleaks reports/gitleaks.json
