@@ -97,6 +97,9 @@ Java 21, Maven 3.9+, Node 20+ (npm), Docker + Docker Compose. Ports utilisés : 
 
 ## 3. Lancement
 
+Les mots de passe et secrets d'infrastructure sont générés dans `.env` (ignoré par Git) par `./scripts/init-env.sh`, appelé par `start-all.sh`.
+Avant un lancement manuel avec Docker Compose, exécuter `./scripts/init-env.sh`.
+
 ```bash
 ./scripts/start-all.sh --with-bot   # Docker (Postgres, Kafka, Keycloak) + microservices + Angular (+ chatbot)
 # ~3 minutes la premiere fois (compilation des jars), ~1 minute ensuite
@@ -193,7 +196,7 @@ docker exec ebank-kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-ser
 | `admin1` | `admin1123` | ADMIN, agent conformité (Nadia Bennani) : validation des nouveaux dossiers |
 | `analyste1` | `analyste1123` | ANALYSTE, analyste risque (Omar Tazi) : seconde validation des gros crédits |
 
-Console d'administration Keycloak : http://localhost:8180 (`admin` / `admin`). Le realm est importé automatiquement depuis
+Console d'administration Keycloak : http://localhost:8180 (utilisateur `admin`, mot de passe `KEYCLOAK_ADMIN_PASSWORD` du fichier `.env`). Le realm est importé automatiquement depuis
 [infra/keycloak/ebank-realm.json](infra/keycloak/ebank-realm.json). Ces comptes sont des **données fictives de démonstration**.
 
 ### Ouverture de compte (inscription et validation)
@@ -276,9 +279,7 @@ L'événement est diffusé après le commit en base. Le jeton Keycloak est envoy
 Limites connues :
 - Le bot **Discord** (code du projet précédent) utilise toujours l'agent IA avec les outils clients/comptes et n'est pas authentifié : ne l'activer qu'en environnement de démonstration.
 - Les pièces d'identité sont stockées en base sans chiffrement applicatif ni durée de conservation : n'utiliser que des documents fictifs.
-- Le secret du compte de service (`ebank-bot-secret-demo`) est un secret de démonstration à changer hors démo.
 - Hors ouverture de compte, `customer-service` et `ebank-service` (existants) ne valident pas eux-mêmes le JWT ; ils sont protégés par la Gateway : leurs ports ne doivent pas être exposés.
-- Le secret `ebank-onboarding-secret-demo` (compte de service qui attribue le rôle CLIENT, droit `manage-users`) est un secret de démonstration à remplacer hors démo.
 - La politique de mot de passe (7 caractères, 1 chiffre) est alignée sur les comptes de démonstration : à renforcer avant une mise en ligne.
 
 ## 8. Scénarios à tester
@@ -397,7 +398,7 @@ Il n'y a pas de serveur cible : le pipeline livre des images, il ne les déploie
 |---|---|
 | Infrastructure as code | Docker Compose, realm Keycloak et initialisation PostgreSQL versionnés |
 | Conteneurisation | une image par service (utilisateur non root), Angular servi par Nginx |
-| Gestion des secrets | `application-local.properties` exclu de Git, du jar et des images ; monté à l'exécution ; publication CI avec `GITHUB_TOKEN` |
+| Gestion des secrets | secrets d'infrastructure aléatoires dans `.env` (`scripts/init-env.sh`), hors Git ; `application-local.properties` exclu de Git, du jar et des images ; monté à l'exécution ; publication CI avec `GITHUB_TOKEN` |
 | Automatisation | scripts de démarrage, d'arrêt, de scénarios et de rejeu d'événement |
 | Observabilité | Actuator (`/actuator/health`), Eureka, logs par service, journal d'audit |
 

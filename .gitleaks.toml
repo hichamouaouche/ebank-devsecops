@@ -16,3 +16,16 @@ description = "Mot de passe d'un compte dans le realm Keycloak"
 regex = '''"value"\s*:\s*"([^"$]{4,})"'''
 secretGroup = 1
 path = '''realm\.json$'''
+
+# Exception documentée : mots de passe des comptes de démonstration (données fictives, affichés dans le README).
+# Limitée à ces valeurs exactes dans le realm : tout autre mot de passe reste signalé.
+[[allowlists]]
+description = "Comptes de démonstration du realm Keycloak"
+condition = "AND"
+paths = ['''infra/keycloak/ebank-realm\.json$''']
+regexes = ['''^(hicham|yassmine|aziz|hajar|youssef|conseiller1|admin1|analyste1)123$''']
+
+# Faux positif : libellés de la page de connexion ("password=Mot de passe"), pas des secrets.
+[[allowlists]]
+description = "Libellés traduits du thème Keycloak"
+paths = ['''infra/keycloak/themes/.*/messages/.*\.properties$''']

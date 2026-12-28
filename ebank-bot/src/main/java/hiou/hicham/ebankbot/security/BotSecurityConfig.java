@@ -18,9 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Seul le chat web integre a Angular ({@code /web-chat/**}) est protege ici : le bot valide lui-meme le JWT
- * Keycloak et exige le role CLIENT. Les autres points d'entree conservent leur comportement
- * (ils restent proteges par la Gateway, voir les limites dans le README).
+ * Le bot valide lui-même le JWT Keycloak : le chat web est réservé aux clients, l'assistant IA aux conseillers.
  */
 @Configuration
 public class BotSecurityConfig {
@@ -32,7 +30,9 @@ public class BotSecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/web-chat/**").hasRole("CLIENT")
-                        .anyRequest().permitAll())
+                        .requestMatchers("/actuator/health/**").permitAll()
+                        // assistant IA (outils clients et comptes) : conseillers seulement, même sans passer par la Gateway
+                        .anyRequest().hasRole("CONSEILLER"))
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtConverter())));
         return http.build();
     }

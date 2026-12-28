@@ -2,12 +2,13 @@
 """Verifie le parcours Telegram cote serveur, sans compte Telegram :
 securite du endpoint MCP, association du compte, validation, depot, isolation, audit.
 Les outils MCP sont appeles comme le fait le bot (jeton du compte de service Keycloak "ebank-bot").
-Prerequis : docker compose up + services demarres. Usage : python3 scripts/test-telegram.py"""
+Prerequis : docker compose up + services demarres. Usage : set -a; . ./.env; set +a; python3 scripts/test-telegram.py"""
+import os
 import json, sys, urllib.parse, urllib.request, urllib.error
 
 GW = "http://localhost:9999"
 CREDIT = "http://localhost:8060"
-KC = "http://localhost:8180/realms/ebank/protocol/openid-connect/token"
+KC = "http://localhost:8180/realms/ebank/protocol/openid-connect/token"  # nosemgrep : URL locale constante
 ok = ko = 0
 
 
@@ -17,15 +18,15 @@ def http(method, url, token=None, body=None, headers=None):
         h["Authorization"] = "Bearer " + token
     req = urllib.request.Request(url, data=json.dumps(body).encode() if body is not None else None, headers=h, method=method)
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
+        with urllib.request.urlopen(req, timeout=30) as r:  # nosemgrep : URL locale constante
             return r.status, r.read().decode(), dict(r.headers)
     except urllib.error.HTTPError as e:
         return e.code, e.read().decode(), dict(e.headers)
 
 
 def form_token(data):
-    req = urllib.request.Request(KC, data=urllib.parse.urlencode(data).encode())
-    return json.load(urllib.request.urlopen(req, timeout=20))["access_token"]
+    req = urllib.request.Request(KC, data=urllib.parse.urlencode(data).encode())  # nosemgrep : URL locale constante
+    return json.load(urllib.request.urlopen(req, timeout=20))["access_token"]  # nosemgrep : URL locale constante
 
 
 def user_token(u):
@@ -72,7 +73,7 @@ def my_credits(tok):
 
 print("== Securite du endpoint /mcp de credit-service")
 C1, C2, ADV = user_token("hicham"), user_token("yassmine"), user_token("conseiller1")
-BOT = form_token({"grant_type": "client_credentials", "client_id": "ebank-bot", "client_secret": "ebank-bot-secret-demo"})
+BOT = form_token({"grant_type": "client_credentials", "client_id": "ebank-bot", "client_secret": os.environ["BOT_CLIENT_SECRET"]})
 init = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26", "capabilities": {},
         "clientInfo": {"name": "t", "version": "1"}}}
 acc = {"Accept": "application/json, text/event-stream"}

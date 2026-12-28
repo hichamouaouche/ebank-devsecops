@@ -1,0 +1,15 @@
+# Exception documentée : secrets de démonstration restés dans le commit d'import.
+# Ils ne sont plus valides (nouvelles valeurs aléatoires dans .env). Seules ces occurrences sont ignorées.
+5e5d45de836dc870bda2c0a96d417c3f75d90cf6:audit-service/src/main/resources/application.properties:ebank-secret-en-clair:6
+5e5d45de836dc870bda2c0a96d417c3f75d90cf6:credit-service/src/main/resources/application.properties:ebank-secret-en-clair:7
+5e5d45de836dc870bda2c0a96d417c3f75d90cf6:customer-service/src/main/resources/application.properties:ebank-secret-en-clair:5
+5e5d45de836dc870bda2c0a96d417c3f75d90cf6:customer-service/src/main/resources/application.properties:ebank-secret-en-clair:17
+5e5d45de836dc870bda2c0a96d417c3f75d90cf6:docker-compose.yml:ebank-secret-en-clair:9
+5e5d45de836dc870bda2c0a96d417c3f75d90cf6:docker-compose.yml:ebank-secret-en-clair:51
+5e5d45de836dc870bda2c0a96d417c3f75d90cf6:docker-compose.yml:ebank-secret-en-clair:58
+5e5d45de836dc870bda2c0a96d417c3f75d90cf6:ebank-bot/src/main/resources/application.properties:ebank-secret-en-clair:23
+5e5d45de836dc870bda2c0a96d417c3f75d90cf6:ebank-service/src/main/resources/application.properties:ebank-secret-en-clair:5
+5e5d45de836dc870bda2c0a96d417c3f75d90cf6:infra/keycloak/ebank-realm.json:ebank-secret-en-clair:66
+5e5d45de836dc870bda2c0a96d417c3f75d90cf6:infra/keycloak/ebank-realm.json:ebank-secret-en-clair:75
+5e5d45de836dc870bda2c0a96d417c3f75d90cf6:notification-service/src/main/resources/application.properties:ebank-secret-en-clair:6
+5e5d45de836dc870bda2c0a96d417c3f75d90cf6:scripts/test-telegram.py:ebank-secret-en-clair:75
