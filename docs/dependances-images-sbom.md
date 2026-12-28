@@ -119,7 +119,7 @@ Format CycloneDX 1.7, un fichier par service, archivé à chaque exécution.
   (3 CRITICAL, 77 HIGH ; `brotli-libs` CVE-2026-111497 et `libxslt` CVE-2026-125350 dans KEV).
 - **Impact** : publication d'une image attaquable avec des exploits connus.
 - **Correction** : base récente fixée par empreinte et `apk upgrade`.
-- **Retest** : pipeline vert sur la même branche.
+- **Retest** (run 52282337261) : pipeline vert sur la même branche.
 
 ## 9. Limites
 
