@@ -21,7 +21,7 @@ trivy rootfs --quiet --scanners vuln --format json --output "$out/deps-java.json
 trivy fs --quiet --scanners vuln --format json --output "$out/deps-npm.json" angular-front
 for s in $services front; do
   trivy image --quiet --scanners vuln --format json --output "$out/image-$s.json" "ebank/$s:mesure"
-  docker image inspect "ebank/$s:mesure" --format "$s {{.Id}} {{.Size}} user={{index .Config "User"}}"
+  docker image inspect "ebank/$s:mesure" --format "$s {{.Id}} {{.Size}} user={{index .Config \"User\"}}"
 done | tee "$out/images.txt"
 trivy config --quiet --format json --output "$out/config.json" docker
 trivy version --format json > "$out/trivy-version.json"
