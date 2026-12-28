@@ -96,14 +96,14 @@ def enrichir(lignes):
     cves = sorted({l["cve"] for l in lignes if l["cve"].startswith("CVE-")})
     kev, epss, etat = set(), {}, []
     try:
-        with urllib.request.urlopen(KEV, timeout=60) as r:
+        with urllib.request.urlopen(KEV, timeout=60) as r:  # nosemgrep : adresse constante (CISA)
             kev = {x["cveID"] for x in json.load(r)["vulnerabilities"]}
         etat.append(f"KEV chargé ({len(kev)} entrées)")
     except Exception as e:  # source externe indisponible : on le signale au lieu d'inventer
         etat.append(f"KEV indisponible ({type(e).__name__})")
     try:
         for i in range(0, len(cves), 80):
-            with urllib.request.urlopen(EPSS + ",".join(cves[i:i + 80]), timeout=60) as r:
+            with urllib.request.urlopen(EPSS + ",".join(cves[i:i + 80]), timeout=60) as r:  # nosemgrep : hôte constant, seuls des numéros CVE
                 for x in json.load(r)["data"]:
                     epss[x["cve"]] = float(x["epss"])
         etat.append(f"EPSS chargé ({len(epss)} CVE)")
