@@ -21,7 +21,7 @@ liste CISA KEV et le score EPSS, écrit `matrice.csv` et applique la porte.
 
 État initial : étiquette `baseline`, analysée avec la même version de Trivy (run 52272311758).
 
-| | Avant | Après (run 52281035788) |
+| | Avant | Après (run 52283730709) |
 |---|---|---|
 | Vulnérabilités distinctes des dépendances | 46 (15 CRITICAL, 17 HIGH, 13 MEDIUM, 1 LOW) | 0 |
 | Images Java, paquets système (chacune) | 19 HIGH, 22 MEDIUM, 13 LOW | 0 |
