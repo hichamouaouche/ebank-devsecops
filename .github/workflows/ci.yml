@@ -55,9 +55,16 @@ jobs:
       - run: ./scripts/init-env.sh
       - run: docker compose -f docker-compose.yml -f docker-compose.apps.yml --profile bot config --quiet
 
+  securite:
+    name: Portes de sécurité
+    if: github.event_name == 'push'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/security.yml
+
   images:
     name: Image - ${{ matrix.service }}
-    needs: [backend, frontend, compose]
+    needs: [backend, frontend, compose, securite]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
