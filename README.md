@@ -289,7 +289,7 @@ notification reçue et historique d'audit.
 
 **Parcours Telegram côté serveur** (attention : le script dissocie à la fin le compte Telegram du client de test) : `python3 scripts/test-telegram.py` : sécurité de `/mcp`, association du compte (code à usage unique),
 validation, dépôt, isolation entre clients, décision, notification, audit et dissociation. Il appelle les outils MCP comme le fait le bot.
-La conversation (confirmation explicite, annulation, expiration, interruption) est couverte par les tests unitaires de `ebank-bot` (voir §14).
+La conversation (confirmation explicite, annulation, expiration, interruption) est couverte par les tests unitaires de `ebank-bot` (voir §13).
 
 **Manuel (démonstration)** :
 

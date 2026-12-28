@@ -25,6 +25,7 @@ jobs:
           semgrep scan --metrics=off \
             --config p/default --config p/java --config p/typescript \
             --config p/dockerfile --config p/docker-compose --config p/github-actions \
+            --config .semgrep/ebank.yml \
             --json-output=reports/semgrep.json --sarif-output=reports/semgrep.sarif
       - name: Résumer les résultats
         run: python3 scripts/ci/resume.py semgrep reports/semgrep.json
