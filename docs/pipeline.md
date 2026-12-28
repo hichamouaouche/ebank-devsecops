@@ -38,9 +38,24 @@ rien publier.
 | Exécutions concurrentes | les exécutions devenues inutiles sont annulées, sauf sur `main` | M12 |
 | Secrets | aucun secret enregistré : `.env` généré à la volée, publication avec `GITHUB_TOKEN` | M6 |
 
-**Protection de branche** : recommandée, non activée à la date de rédaction. Réglage proposé sur `main` : pull
-request obligatoire et contrôles requis `SAST (Semgrep)`, `Secrets (Gitleaks)`, `Dépendances et SBOM (Trivy, Syft)`.
-Sans elle, un job rouge n'empêche pas à lui seul une fusion.
+**Protection de branche** : activée sur `main` le 28/12/2026 (Settings, Branches).
+
+| Réglage | Valeur |
+|---|---|
+| Pull request obligatoire avant fusion | oui |
+| Contrôles obligatoires | `SAST (Semgrep)`, `Secrets (Gitleaks)`, `Dépendances et SBOM (Trivy, Syft)` |
+| Approbation obligatoire | non : le propriétaire fusionne seul |
+| Contournement par un administrateur | interdit |
+| Réécriture (force push) et suppression de `main` | interdites |
+
+Une pull request dont une porte est rouge ne peut plus être fusionnée. La relecture par un autre membre reste
+une règle d'équipe, que GitHub n'impose pas ici.
+
+### Rejouer les contrôles sur son poste
+
+[`scripts/analyser.sh`](../scripts/analyser.sh) installe les outils aux versions de la CI et lance Semgrep,
+Gitleaks, la construction des jar, les SBOM, Trivy et les portes ; avec `--images`, il analyse aussi les images.
+Exécuté le 28/12/2026 sans `--images` : toutes les portes ouvertes. Prévoir environ 3 Go dans `~/.cache`.
 
 ## 3. Provenance des artefacts
 
@@ -93,3 +108,7 @@ Identité constatée (run 52283730709) :
   (commandes ci-dessus) reste la référence avant un déploiement.
 - La publication peut échouer sur une coupure du registre (run 52281035788, image du front) : elle réessaie trois fois.
 - Les règles Semgrep du registre et le paquet Semgrep ne sont pas fixés par empreinte.
+- Semgrep n'analyse qu'en partie `ci.yml` (ligne 35) et trois templates Angular (`customers.html`,
+  `applications.html`, `telegram-link.html`) : une règle peut y manquer un défaut.
+- Les images tierces (PostgreSQL, Kafka, Keycloak) ne sont pas analysées, et le fichier Compose publie
+  les ports de Kafka (sans authentification) et de PostgreSQL sur la machine hôte.

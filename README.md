@@ -406,4 +406,5 @@ jar, vérification, puis publication des images `ebank-devsecops-<service>` sur 
 mvn -f credit-service/pom.xml verify          # idem pour chaque service
 cd angular-front && npm ci && npx ng test --watch=false
 ./scripts/test-scenarios.sh                   # 23 vérifications de bout en bout (application démarrée)
+./scripts/analyser.sh                         # contrôles de sécurité de la CI, en local (--images en option)
 ```
