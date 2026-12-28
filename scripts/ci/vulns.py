@@ -160,18 +160,19 @@ def main():
             w.writerow({**l, "lien": "+".join(sorted(l["lien"])), "services": " ".join(sorted(l["services"]))})
 
     print("::notice title=Sources d'exploitation::" + ", ".join(etat))
-    annoter("Dépendances : total", [f"{len(deps)} vulnérabilités distinctes : {comptes(deps)}",
-            f"maven : {comptes([l for l in deps if l['source'] == 'maven'])}",
-            f"npm : {comptes([l for l in deps if l['source'] == 'npm'])}"])
+    if "--images" not in sys.argv:
+        annoter("Dépendances : total", [f"{len(deps)} vulnérabilités distinctes : {comptes(deps)}",
+                f"maven : {comptes([l for l in deps if l['source'] == 'maven'])}",
+                f"npm : {comptes([l for l in deps if l['source'] == 'npm'])}"])
 
-    def court(l):
-        lien = "+".join(sorted(l["lien"])) or "-"
-        epss = f"{l['epss']:.3f}" if l["epss"] != "" else "?"
-        return (f"{l['priorite']}|{l['severite']}|{l['cve']}|{l['paquet']}|{l['version']}|fix={l['correctif'] or 'aucun'}"
-                f"|cvss={l['cvss']}|epss={epss}|kev={l['kev']}|{lien}|{len(l['services'])} service(s)")
+        def court(l):
+            lien = "+".join(sorted(l["lien"])) or "-"
+            epss = f"{l['epss']:.3f}" if l["epss"] != "" else "?"
+            return (f"{l['priorite']}|{l['severite']}|{l['cve']}|{l['paquet']}|{l['version']}|fix={l['correctif'] or 'aucun'}"
+                    f"|cvss={l['cvss']}|epss={epss}|kev={l['kev']}|{lien}|{len(l['services'])} service(s)")
 
-    graves = [court(l) for l in deps if l["severite"] in ("CRITICAL", "HIGH")]
-    annoter("Dépendances CRITICAL et HIGH", graves)
+        graves = [court(l) for l in deps if l["severite"] in ("CRITICAL", "HIGH")]
+        annoter("Dépendances CRITICAL et HIGH", graves)
 
     images = []
     for chemin in sorted(glob.glob(os.path.join(dossier, "image-*.json"))):
