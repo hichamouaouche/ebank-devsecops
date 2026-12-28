@@ -54,13 +54,13 @@ gh attestation verify dist/jar-credit-service/credit-service-0.0.1-SNAPSHOT.jar 
   --signer-workflow hichamouaouche/ebank-devsecops/.github/workflows/ci.yml
 ```
 
-Identité constatée (run 52281035788) :
+Identité constatée (run 52283730709) :
 
 | Champ | Valeur |
 |---|---|
 | Dépôt | `https://github.com/hichamouaouche/ebank-devsecops` |
 | Workflow signataire | `.github/workflows/ci.yml@refs/heads/main` |
-| Commit | `5a1c3704e06e591b5ffac619b04a027c999bb327` |
+| Commit | `5663369576e510ab507d5b905ebbdf38e2e4a068` |
 | Émetteur | `https://token.actions.githubusercontent.com` |
 | Exécuteur | hébergé par GitHub |
 
@@ -69,7 +69,7 @@ Identité constatée (run 52281035788) :
 - **Risque** : un jar remplacé entre sa construction et son déploiement.
 - **Outil** : `gh attestation verify`.
 - **Procédure** : ajout d'un octet à une copie d'un jar vérifié.
-- **Résultat observé** (runs 52277516557 et 52281035788) : original accepté, copie refusée (HTTP 404 : aucune
+- **Résultat observé** (runs 52277516557 et 52283730709) : original accepté, copie refusée (HTTP 404 : aucune
   attestation n'existe pour cette empreinte).
 - **Impact évité** : déploiement d'un code que le pipeline n'a pas produit.
 - **Prévention** : vérifier l'attestation avant tout déploiement.
