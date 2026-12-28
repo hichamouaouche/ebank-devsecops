@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.1</version>
+        <version>4.1.4</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>hiou.hicham</groupId>
@@ -48,6 +48,12 @@
     </dependencies>
     <dependencyManagement>
         <dependencies>
+            <!-- Correctif de sécurité : version transitive de Guava vulnérable -->
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>33.8.0-jre</version>
+            </dependency>
             <dependency>
                 <groupId>org.springframework.cloud</groupId>
                 <artifactId>spring-cloud-dependencies</artifactId>
