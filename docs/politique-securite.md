@@ -13,11 +13,15 @@
 Une vulnérabilité sans correctif ne bloque pas (rien ne pourrait ouvrir la porte) : elle reste visible dans la
 matrice et doit être réévaluée.
 
-Toutes les portes échouent aussi quand un rapport est absent ou illisible.
+Toutes les portes échouent aussi quand un rapport est absent ou illisible. Les portes dépendances et images échouent
+également quand la liste CISA KEV ne peut pas être chargée. L'indisponibilité de l'EPSS est seulement signalée : ce
+score sert à classer, pas à bloquer.
 Les rapports sont archivés avant l'évaluation de la porte : ils restent consultables après un blocage.
 
-Implémentation : [`scripts/ci/porte.py`](../scripts/ci/porte.py), appelé par
-[`.github/workflows/security.yml`](../.github/workflows/security.yml).
+Implémentation : [`scripts/ci/porte.py`](../scripts/ci/porte.py) (SAST, secrets) et
+[`scripts/ci/vulns.py`](../scripts/ci/vulns.py) (dépendances, images, Dockerfiles), appelés par
+[`.github/workflows/security.yml`](../.github/workflows/security.yml) et, pour les images, par
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
 
 Sur `main`, `ci.yml` appelle ces analyses et le job de publication des images les attend (`needs`) :
 si une porte est fermée, aucune image n'est publiée.
@@ -38,6 +42,7 @@ Une exception doit être justifiée par écrit, limitée à l'occurrence concern
 |---|---|---|
 | Routes `permitAll` de `customer-service` | une ligne (`nosemgrep`) | routes internes appelées par `ebank-service` sans jeton ; risque résiduel accepté dans cet environnement de laboratoire, à remplacer par un jeton de service |
 | Appels `urllib` de `scripts/test-telegram.py` | quatre lignes (`nosemgrep`) | faux positifs : l'adresse est une constante locale |
+| Appels `urllib` de `scripts/ci/vulns.py` | deux lignes (`nosemgrep`) | faux positifs : hôtes constants (CISA, FIRST), seuls des numéros CVE sont envoyés |
 | Mots de passe des comptes de démonstration | valeurs exactes, dans le realm uniquement (`.gitleaks.toml`) | données fictives publiées dans le README |
 | Lectures de variables d'environnement | motifs exacts `?lancer` et `os.environ[` (`.gitleaks.toml`) | faux positifs : syntaxe Compose `${VARIABLE:?lancer …}` et code Python, aucune valeur |
 | Libellés du thème Keycloak | dossier `messages` du thème (`.gitleaks.toml`) | faux positifs : texte traduit (« Mot de passe ») |
