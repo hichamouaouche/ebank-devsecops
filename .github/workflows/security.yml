@@ -1,0 +1,64 @@
+name: Sécurité - code et secrets
+
+on:
+  push:
+    branches: [main, 'lab/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Lecture seule : ces analyses n'ont besoin d'aucun droit d'écriture ni d'aucun secret
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Installer Semgrep
+        run: pipx install semgrep==1.190.0
+      - name: Analyser le code
+        run: |
+          mkdir -p reports
+          semgrep scan --metrics=off \
+            --config p/default --config p/java --config p/typescript \
+            --config p/dockerfile --config p/docker-compose --config p/github-actions \
+            --json-output=reports/semgrep.json --sarif-output=reports/semgrep.sarif
+      - name: Résumer les résultats
+        run: python3 scripts/ci/resume.py semgrep reports/semgrep.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: rapport-semgrep
+          path: reports/
+
+  gitleaks:
+    name: Secrets (Gitleaks)
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: 8.30.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # tout l'historique Git est analysé
+      - name: Installer Gitleaks (empreinte vérifiée)
+        run: |
+          base=https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS_VERSION
+          curl -sSfLO $base/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz
+          curl -sSfLO $base/gitleaks_${GITLEAKS_VERSION}_checksums.txt
+          sha256sum --check --ignore-missing gitleaks_${GITLEAKS_VERSION}_checksums.txt
+          tar -xzf gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz -C "$RUNNER_TEMP" gitleaks
+      - name: Rechercher les secrets
+        run: |
+          mkdir -p reports
+          # --redact : les valeurs des secrets n'apparaissent ni dans le journal ni dans le rapport
+          "$RUNNER_TEMP/gitleaks" git --redact --report-format json --report-path reports/gitleaks.json --exit-code 0 .
+      - name: Résumer les résultats
+        run: python3 scripts/ci/resume.py gitleaks reports/gitleaks.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: rapport-gitleaks
+          path: reports/
