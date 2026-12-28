@@ -2,6 +2,7 @@ package hiou.hicham.customerservice.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -37,6 +38,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(a -> a // nosemgrep: semgrep.ebank-permit-all
                         .requestMatchers("/onboarding/admin/**").hasRole("ADMIN")
                         .requestMatchers("/onboarding/**").authenticated()
+                        // Modifier ou supprimer un client exige un rôle métier, même en accès direct au service
+                        .requestMatchers(HttpMethod.PUT, "/customers/**").hasAnyRole("CONSEILLER", "ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/customers/**").hasAnyRole("CONSEILLER", "ADMIN")
                         // Exception documentée (docs/politique-securite.md) : routes internes appelées par ebank-service
                         // et le bot sans jeton, protégées par la Gateway. À revoir avant tout déploiement.
                         .anyRequest().permitAll())

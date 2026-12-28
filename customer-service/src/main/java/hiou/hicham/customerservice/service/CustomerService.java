@@ -5,7 +5,9 @@ import hiou.hicham.customerservice.repository.CustomerRepository;
 import org.springframework.ai.mcp.annotation.McpTool;
 
 import org.springframework.ai.mcp.annotation.McpToolParam;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -30,5 +32,22 @@ public class CustomerService {
                                  @McpToolParam(description = "The customer email") String email){
         Customer customer = Customer.builder().name(name).email(email).build();
         return customerRepository.save(customer);
+    }
+
+    // Volontairement non exposées comme outils MCP : l'assistant IA ne modifie ni ne supprime de client.
+    public Customer updateCustomer(Long id, String name, String email) {
+        Customer customer = existant(id);
+        customer.setName(name);
+        customer.setEmail(email);
+        return customerRepository.save(customer);
+    }
+
+    public void deleteCustomer(Long id) {
+        customerRepository.delete(existant(id));
+    }
+
+    private Customer existant(Long id) {
+        return customerRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Client introuvable"));
     }
 }

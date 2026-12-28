@@ -1,7 +1,10 @@
 package hiou.hicham.customerservice.controllers;
 
+import hiou.hicham.customerservice.dto.CustomerRequest;
 import hiou.hicham.customerservice.entities.Customer;
 import hiou.hicham.customerservice.service.CustomerService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,6 +28,17 @@ public class CustomerRestController {
     @PostMapping("/customers")
     public Customer saveCustomer(@RequestBody Customer customer){
         return customerService.saveCustomer(customer.getName(), customer.getEmail());
+    }
+
+    @PutMapping("/customers/{id}")
+    public Customer updateCustomer(@PathVariable Long id, @Valid @RequestBody CustomerRequest request) {
+        return customerService.updateCustomer(id, request.name(), request.email());
+    }
+
+    @DeleteMapping("/customers/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteCustomer(@PathVariable Long id) {
+        customerService.deleteCustomer(id);
     }
 
 }
