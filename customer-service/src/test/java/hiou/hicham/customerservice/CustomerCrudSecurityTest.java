@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -81,6 +82,11 @@ class CustomerCrudSecurityTest {
     void suppressionParUnConseiller() throws Exception {
         mvc.perform(delete("/customers/{id}", id).with(role("CONSEILLER"))).andExpect(status().isNoContent());
         assertFalse(repository.existsById(id));
+    }
+
+    @Test
+    void lectureDunClientInconnu() throws Exception {
+        mvc.perform(get("/customers/{id}", 999999).with(role("CONSEILLER"))).andExpect(status().isNotFound());
     }
 
     @Test

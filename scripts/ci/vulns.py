@@ -10,7 +10,8 @@ Priorité :
   P2  CRITICAL sans correctif, ou HIGH avec correctif
   P3  le reste
 --bloquer : échoue s'il existe une vulnérabilité CRITICAL (ou présente dans KEV) qui a un correctif,
-            ou un défaut de Dockerfile HIGH ou CRITICAL (rapport config.json s'il est présent).
+            un défaut de Dockerfile HIGH ou CRITICAL (rapport config.json s'il est présent),
+            ou si la liste KEV ne peut pas être chargée.
 """
 import collections
 import csv
@@ -96,21 +97,21 @@ def enrichir(lignes):
     cves = sorted({l["cve"] for l in lignes if l["cve"].startswith("CVE-")})
     kev, epss, etat = set(), {}, []
     try:
-        with urllib.request.urlopen(KEV, timeout=60) as r:
+        with urllib.request.urlopen(KEV, timeout=60) as r:  # nosemgrep : adresse constante (CISA)
             kev = {x["cveID"] for x in json.load(r)["vulnerabilities"]}
         etat.append(f"KEV chargé ({len(kev)} entrées)")
     except Exception as e:  # source externe indisponible : on le signale au lieu d'inventer
         etat.append(f"KEV indisponible ({type(e).__name__})")
     try:
         for i in range(0, len(cves), 80):
-            with urllib.request.urlopen(EPSS + ",".join(cves[i:i + 80]), timeout=60) as r:
+            with urllib.request.urlopen(EPSS + ",".join(cves[i:i + 80]), timeout=60) as r:  # nosemgrep : hôte constant, seuls des numéros CVE
                 for x in json.load(r)["data"]:
                     epss[x["cve"]] = float(x["epss"])
         etat.append(f"EPSS chargé ({len(epss)} CVE)")
     except Exception as e:
         etat.append(f"EPSS indisponible ({type(e).__name__})")
     for l in lignes:
-        l["kev"] = "oui" if l["cve"] in kev else "non"
+        l["kev"] = ("oui" if l["cve"] in kev else "non") if kev else "inconnu"
         l["epss"] = epss.get(l["cve"], "")
         crit, haut, corr = l["severite"] == "CRITICAL", l["severite"] == "HIGH", bool(l["correctif"])
         if l["kev"] == "oui" or (l["epss"] or 0) >= 0.10 or (crit and corr):
@@ -174,6 +175,7 @@ def main():
 
         graves = [court(l) for l in deps if l["severite"] in ("CRITICAL", "HIGH")]
         annoter("Dépendances CRITICAL et HIGH", graves)
+        annoter("Dépendances MEDIUM et LOW", [court(l) for l in deps if l["severite"] not in ("CRITICAL", "HIGH")], maximum=1)
 
     images = []
     for chemin in sorted(glob.glob(os.path.join(dossier, "image-*.json"))):
@@ -195,7 +197,7 @@ def main():
     ecrire(f"## Dépendances : {len(deps)} vulnérabilités ({comptes(deps)})\n\n"
            "| Priorité | Sévérité | CVE | Paquet | Version | Correctif | CVSS | EPSS | KEV | Lien | Services |\n"
            "|" + "---|" * 11 + "\n")
-    for l in [x for x in deps if x["severite"] in ("CRITICAL", "HIGH")]:
+    for l in deps:
         ecrire(f"| {l['priorite']} | {l['severite']} | {l['cve']} | {l['paquet']} | {l['version']} | "
                f"{l['correctif'] or 'aucun'} | {l['cvss']} | {l['epss']} | {l['kev']} | "
                f"{'+'.join(sorted(l['lien'])) or '-'} | {' '.join(sorted(l['services']))} |\n")
@@ -211,7 +213,11 @@ def main():
                        for m in r.get("Misconfigurations") or [] if m["Severity"] in ("CRITICAL", "HIGH")]
         for cible, m in defauts:
             print(f"::error title=Porte Dockerfile : {m['ID']}::{m['Severity']} dans docker/{cible} : {m['Title']}")
-        if bloquants or defauts:
+        # Sans la liste KEV, un des deux critères ne peut pas être évalué : la porte reste fermée
+        sans_kev = any(e.startswith("KEV indisponible") for e in etat)
+        if sans_kev:
+            print("::error title=Porte vulnérabilités::liste CISA KEV indisponible, relancer le job")
+        if bloquants or defauts or sans_kev:
             print(f"Porte vulnérabilités FERMÉE : {len(bloquants) + len(defauts)} résultat(s) bloquant(s).")
             return 1
         print("Porte vulnérabilités ouverte.")
