@@ -63,7 +63,7 @@
       "publicClient": false,
       "protocol": "openid-connect",
       "clientAuthenticatorType": "client-secret",
-      "secret": "ebank-bot-secret-demo",
+      "secret": "${BOT_CLIENT_SECRET}",
       "serviceAccountsEnabled": true,
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": false
@@ -72,7 +72,7 @@
       "clientId": "ebank-onboarding",
       "enabled": true,
       "publicClient": false,
-      "secret": "ebank-onboarding-secret-demo",
+      "secret": "${KEYCLOAK_ONBOARDING_SECRET}",
       "serviceAccountsEnabled": true,
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": false

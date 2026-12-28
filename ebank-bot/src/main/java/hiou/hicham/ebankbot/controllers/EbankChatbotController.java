@@ -1,5 +1,6 @@
 package hiou.hicham.ebankbot.controllers;
 
+import java.security.Principal;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,12 +23,13 @@ public class EbankChatbotController {
 
 
     @GetMapping(value = "/chat", produces = "text/plain;charset=UTF-8")
-    public ResponseEntity<String> chat(@RequestParam(name = "query", defaultValue = "Bonjour") String query) {
+    public ResponseEntity<String> chat(@RequestParam(name = "query", defaultValue = "Bonjour") String query,
+                                       Principal conseiller) {
         RuntimeException last = null;
         // Une coupure reseau passagere (modele de langage ou serveur MCP) ne doit pas gacher la question : une relance
         for (int attempt = 1; attempt <= 2; attempt++) {
             try {
-                return ResponseEntity.ok(ebankAIAgent.chat(new Prompt(query)));
+                return ResponseEntity.ok(ebankAIAgent.chat(new Prompt(query), conseiller.getName()));
             } catch (RuntimeException e) {
                 last = e;
                 log.warn("Assistant IA : tentative {} en echec ({})", attempt, e.getMessage());

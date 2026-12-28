@@ -6,7 +6,7 @@ services:
     container_name: ebank-postgres
     environment:
       POSTGRES_USER: ebank
-      POSTGRES_PASSWORD: ebank
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?lancer ./scripts/init-env.sh}
       POSTGRES_DB: postgres
     ports:
       - "5432:5432"
@@ -48,14 +48,17 @@ services:
     command: start-dev --import-realm
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
-      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?lancer ./scripts/init-env.sh}
       KC_HTTP_PORT: 8080
       KC_HOSTNAME_STRICT: "false"
       # comptes inscrits conservés après redémarrage
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak_db
       KC_DB_USERNAME: ebank
-      KC_DB_PASSWORD: ebank
+      KC_DB_PASSWORD: ${DB_PASSWORD:?lancer ./scripts/init-env.sh}
+      # secrets des comptes de service, injectés dans le realm à l'import
+      BOT_CLIENT_SECRET: ${BOT_CLIENT_SECRET:?lancer ./scripts/init-env.sh}
+      KEYCLOAK_ONBOARDING_SECRET: ${KEYCLOAK_ONBOARDING_SECRET:?lancer ./scripts/init-env.sh}
     depends_on:
       postgres:
         condition: service_healthy

@@ -25,7 +25,6 @@ public class EbankAIAgent {
                     le symbole euro et n'invente aucune conversion de devise.
                     """)
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
-                .defaultAdvisors(a -> a.param(ChatMemory.CONVERSATION_ID, "default"))
                 .defaultTools(tools)
                 // Groq + gpt-oss : ne pas renvoyer le raisonnement du modèle.
                 // Sinon Spring AI le réinjecte en "reasoning_content" dans le message
@@ -35,14 +34,6 @@ public class EbankAIAgent {
                 .build();
     }
 
-
-    public String chat(String query) {
-        return chatClient.prompt(query).call().content();
-    }
-
-    public String chat(Prompt prompt) {
-        return chatClient.prompt(prompt).call().content();
-    }
 
     // conversationId : une memoire separee par utilisateur (ex: "telegram:123456")
     public String chat(Prompt prompt, String conversationId) {

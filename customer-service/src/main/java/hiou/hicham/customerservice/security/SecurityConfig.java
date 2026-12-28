@@ -34,9 +34,11 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .headers(h -> h.frameOptions(f -> f.sameOrigin()))
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(a -> a
+                .authorizeHttpRequests(a -> a // nosemgrep: semgrep.ebank-permit-all
                         .requestMatchers("/onboarding/admin/**").hasRole("ADMIN")
                         .requestMatchers("/onboarding/**").authenticated()
+                        // Exception documentée (docs/politique-securite.md) : routes internes appelées par ebank-service
+                        // et le bot sans jeton, protégées par la Gateway. À revoir avant tout déploiement.
                         .anyRequest().permitAll())
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter)));
         return http.build();

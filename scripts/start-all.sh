@@ -7,6 +7,8 @@
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT" || exit 1
 mkdir -p logs .run
+./scripts/init-env.sh
+set -a; . ./.env; set +a   # secrets lus par Docker Compose et les services
 WITH_BOT=0; REBUILD=0
 for a in "$@"; do [ "$a" = "--with-bot" ] && WITH_BOT=1; [ "$a" = "--rebuild" ] && REBUILD=1; done
 JAVA_OPTS="-Xms64m -Xmx220m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k"
