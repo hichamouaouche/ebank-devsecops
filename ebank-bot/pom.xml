@@ -120,6 +120,12 @@
 	</dependencies>
     <dependencyManagement>
         <dependencies>
+            <!-- Correctif de sécurité (CVE-2020-13956) : version transitive de HttpClient 4 tirée par eureka-client -->
+            <dependency>
+                <groupId>org.apache.httpcomponents</groupId>
+                <artifactId>httpclient</artifactId>
+                <version>4.5.14</version>
+            </dependency>
             <dependency>
                 <groupId>org.springframework.cloud</groupId>
                 <artifactId>spring-cloud-dependencies</artifactId>
