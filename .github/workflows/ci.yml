@@ -172,6 +172,7 @@ jobs:
     permissions:
       packages: write
     strategy:
+      fail-fast: false # une coupure du registre sur une image n'annule pas les autres
       matrix:
         service: [discovery-service, customer-service, ebank-service, credit-service, notification-service, audit-service, gateway-service, ebank-bot, front]
     steps:
@@ -188,5 +189,6 @@ jobs:
           depot="ghcr.io/${GITHUB_REPOSITORY_OWNER}/ebank-devsecops-$SERVICE"
           for etiquette in latest "$GITHUB_SHA"; do
             docker tag "ebank/$SERVICE" "$depot:$etiquette"
-            docker push "$depot:$etiquette"
+            # le registre coupe parfois la connexion : trois essais, puis échec
+            docker push "$depot:$etiquette" || { sleep 20; docker push "$depot:$etiquette"; } || { sleep 60; docker push "$depot:$etiquette"; }
           done
