@@ -13,6 +13,9 @@ Les rapports sont archivés avant l'évaluation de la porte : ils restent consul
 Implémentation : [`scripts/ci/porte.py`](../scripts/ci/porte.py), appelé par
 [`.github/workflows/security.yml`](../.github/workflows/security.yml).
 
+Sur `main`, `ci.yml` appelle ces analyses et le job de publication des images les attend (`needs`) :
+si une porte est fermée, aucune image n'est publiée.
+
 ## 2. Que faire quand une porte bloque
 
 1. Lire l'annotation du job : elle donne la règle, le fichier et la ligne (jamais la valeur d'un secret).

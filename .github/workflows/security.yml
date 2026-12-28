@@ -2,10 +2,12 @@ name: Sécurité - code et secrets
 
 on:
   push:
-    branches: [main, 'lab/**']
+    branches: ['lab/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
+  # Sur main, ces analyses sont appelées par ci.yml : la publication des images les attend
+  workflow_call:
 
 # Lecture seule : ces analyses n'ont besoin d'aucun droit d'écriture ni d'aucun secret
 permissions:
