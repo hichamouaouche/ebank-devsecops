@@ -30,6 +30,7 @@ Une exception doit être justifiée par écrit, limitée à l'occurrence concern
 | Routes `permitAll` de `customer-service` | une ligne (`nosemgrep`) | routes internes appelées par `ebank-service` sans jeton ; risque résiduel accepté dans cet environnement de laboratoire, à remplacer par un jeton de service |
 | Appels `urllib` de `scripts/test-telegram.py` | quatre lignes (`nosemgrep`) | faux positifs : l'adresse est une constante locale |
 | Mots de passe des comptes de démonstration | valeurs exactes, dans le realm uniquement (`.gitleaks.toml`) | données fictives publiées dans le README |
+| Lectures de variables d'environnement | motifs exacts `?lancer` et `os.environ[` (`.gitleaks.toml`) | faux positifs : syntaxe Compose `${VARIABLE:?lancer …}` et code Python, aucune valeur |
 | Libellés du thème Keycloak | dossier `messages` du thème (`.gitleaks.toml`) | faux positifs : texte traduit (« Mot de passe ») |
 | Anciens secrets du commit d'import | empreintes exactes (`.gitleaksignore`) | valeurs de démonstration remplacées, plus acceptées par l'application |
 
