@@ -53,9 +53,9 @@ du code et de la configuration.
 
 | CVE (paquet) | CVSS / EPSS / KEV | Présence | Exposition | Utilisation effective | Impact retenu | Priorité |
 |---|---|---|---|---|---|---|
-| CVE-2026-65637 (`tomcat-embed-core` 11.0.24) | 9,8 / 0,013 / non | 7 services | par la passerelle | oui : serveur HTTP de chaque service servlet | fort | P1 |
-| CVE-2026-59414 (`spring-boot-security`) | 9,1 / 0,008 / non | 6 services | par la passerelle | oui : contrôle des accès | fort | P1 |
-| CVE-2026-111108 (`kafka-clients`) | 9,1 / 0,006 / non | 5 services | interne (broker sur 9092) | oui : producteurs et consommateurs | fort | P1 |
+| CVE-2026-65637 (`tomcat-embed-core` 11.0.24) | 9,8 / 0,013 / non | 7 services | par la passerelle | serveur utilisé, mais sans TLS : condition absente | faible ici | P1 |
+| CVE-2026-59414 (`spring-boot-security`) | 9,1 / 0,008 / non | 6 services | par la passerelle | le code n'utilise ni `EndpointRequest` ni `PathRequest` | faible ici | P1 |
+| CVE-2026-111108 (`kafka-clients`) | 9,1 / 0,006 / non | 5 services | interne | nos services sont des clients ; la faille vise la lecture des requêtes par un broker | faible ici | P1 |
 | CVE-2026-84939 (`freemarker` 2.3.34) | 9,1 / 0,007 / non | discovery | port 8761, non routé par la passerelle | oui : pages d'Eureka | moyen | P1 |
 | CVE-2026-89407 (`jackson-core`) | 7,5 / 0,008 / non | 8 services | par la passerelle | oui : lecture du JSON des requêtes | moyen | P2 |
 | CVE-2026-93452 (`snappy-java` 1.1.10.7) | 7,5 / 0,006 / non | 5 services | interne (broker) | non en fonctionnement normal : aucune compression configurée | faible | P2 |
@@ -66,6 +66,51 @@ du code et de la configuration.
 - **Exploitabilité** : les conditions précises de la faille sont réunies. Elles n'ont pas été reproduites ici : une
   dépendance utilisée et exposée est traitée comme exploitable. Pour `snappy-java` et Log4j, l'absence d'usage
   constaté réduit le risque mais ne dispense pas de corriger : un changement de configuration suffirait.
+
+### Conditions d'exploitation des 34 CVE de l'état initial
+
+Les 46 lignes de l'état initial (paquet, version, CVE) correspondent à **34 CVE distinctes**. Pour chacune, la
+condition décrite par l'avis a été comparée au code et à la configuration : **29** ont des conditions non réunies,
+**2** des conditions plausibles, **2** supposent qu'un service interne appelé soit hostile et **1** reste
+à vérifier. Cette lecture porte sur le code de l'application, pas sur l'usage interne de chaque bibliothèque, et
+aucune faille n'a été reproduite. Elle ne dispense pas de corriger : toutes l'ont été.
+
+| CVE | Composant | Condition d'exploitation | Dans ce projet | Conditions |
+|---|---|---|---|---|
+| CVE-2026-65637 | `tomcat` | HTTP/2 avec contrôle SNI strict (TLS) | aucun TLS sur les services | non réunies |
+| CVE-2026-65182 | `tomcat` | contraintes de sécurité servlet dans un ordre précis | aucune : l'accès est géré par Spring Security | non réunies |
+| CVE-2026-65905 | `tomcat` | authentification DIGEST | non utilisée (jetons OAuth2) | non réunies |
+| CVE-2026-68525 | `tomcat` | authentification FORM | non utilisée | non réunies |
+| CVE-2026-118028 | `tomcat` | règles de `RewriteValve` | aucune | non réunies |
+| CVE-2026-59414 | `spring-boot-security` | `EndpointRequest` ou `PathRequest` | absents du code | non réunies |
+| CVE-2026-59273 | `spring-security-web` | données non fiables liées à un `ELRequestMatcher` | classe non utilisée | non réunies |
+| CVE-2026-110985 | `kafka-clients` | broker en SASL/OAUTHBEARER sans JWKS | connexion `PLAINTEXT`, pas de SASL | non réunies |
+| CVE-2026-111108 | `kafka-clients` | lecture de requêtes par un serveur Kafka | les services sont des clients | non réunies |
+| CVE-2026-111115 | `kafka-clients` | lecture de requêtes par un serveur Kafka | les services sont des clients | non réunies |
+| CVE-2026-71290 | `httpclient5` | client HTTP asynchrone | aucun client asynchrone dans le code | non réunies |
+| CVE-2026-64607 | `httpclient5` | en-tête `Content-Encoding` invalide dans une réponse | seuls des services internes sont appelés | serveur appelé hostile |
+| CVE-2026-54399 | `httpcore5` | en-têtes excessifs envoyés par le pair | utilisé côté client vers des services internes | serveur appelé hostile |
+| CVE-2026-54428 | `httpcore5-h2` | échange HTTP/2 | HTTP/2 non configuré | non réunies |
+| CVE-2020-13956 | `httpclient` | URI mal formée venant d'une entrée non fiable | adresses issues de la configuration | non réunies |
+| CVE-2026-89407 | `jackson-core` | nombre transmis sous forme de texte très long | les requêtes ont des champs numériques (montant d'un crédit) | **plausibles** |
+| CVE-2026-89425 | `jackson-core` | analyseur créé à partir d'un `DataInput` | non utilisé par le code | non réunies |
+| CVE-2026-68497 | `jackson-databind` | champ `Duration` ou `XMLGregorianCalendar` | aucun champ de ce type | non réunies |
+| CVE-2026-19032 | `jackson-databind` | champ `java.nio.file.Path` | aucun champ de ce type | non réunies |
+| CVE-2026-83557 | `jackson-databind` | `@JsonTypeInfo` sur un type très général | aucune annotation | non réunies |
+| CVE-2026-91776 | `jackson-databind` | `@JsonTypeInfo` avec `defaultImpl` | aucune annotation | non réunies |
+| CVE-2026-91777 | `jackson-databind` | `@JsonIdentityInfo` | aucune annotation | non réunies |
+| CVE-2026-108106 | `snappy-java` | décompression d'un message forgé | un consommateur Kafka décompresse ce qu'il reçoit ; broker sans authentification | **plausibles** |
+| CVE-2026-116590 | `snappy-java` | appel à `arrayCopy` ou `rawRead` avec des bornes fournies | non appelés par le code | non réunies |
+| CVE-2026-93451 | `snappy-java` | méthodes typées `uncompress*Array` | non appelées par le code | non réunies |
+| CVE-2026-93452 | `snappy-java` | compression vers un tampon trop petit | aucune compression configurée | non réunies |
+| CVE-2026-106449 | `lz4-java` | `LZ4BlockInputStream` avec une option non standard | classe non utilisée par le code | non réunies |
+| CVE-2026-106450 | `lz4-java` | lecture par `LZ4FrameInputStream` | classe non utilisée par le code | non réunies |
+| CVE-2026-106451 | `lz4-java` | autre utilisateur local sur le même dossier temporaire | un seul utilisateur dans le conteneur | non réunies |
+| CVE-2026-106452 | `lz4-java` | lecture par `LZ4BlockInputStream` | classe non utilisée par le code | non réunies |
+| CVE-2026-106453 | `lz4-java` | `LZ4DecompressorWithLength` | classe non utilisée par le code | non réunies |
+| CVE-2026-59949 | `lz4-java` | arguments invalides passés à XXHash | non appelé par le code | non réunies |
+| CVE-2026-84939 | `freemarker` | identifiant de langue mal formé choisi par l'attaquant | tableau de bord Eureka, port 8761 | non vérifiées |
+| CVE-2026-102554 | `guava` | désérialisation Java de collections Guava | aucune désérialisation Java dans le code | non réunies |
 
 ## 5. SBOM
 
