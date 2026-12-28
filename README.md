@@ -8,10 +8,17 @@ Projet de module n° 2, **Sécurité des applications**, Master SDIA, ENSET Moha
 |---|---|
 | Ait El Mahjoub Abdessamad | Pipeline CI/CD, durcissement et provenance |
 | Hicham Ouaouche | Modélisation des menaces, SAST et détection de secrets |
-| moussIlyas | Dépendances, SBOM et conteneurs |
+| Ilyas Moussnaoui | Dépendances, SBOM et conteneurs |
 
 L'application support est E-Bank, une banque en ligne en microservices (ouverture de compte, demandes de crédit à double
 validation, notifications, audit), développée dans un module précédent et reprise ici comme cible des contrôles de sécurité.
+Documents du projet :
+[modèle de menaces](docs/modele-menaces.md) ·
+[politique de sécurité du pipeline](docs/politique-securite.md) ·
+[SAST et secrets](docs/analyse-code-et-secrets.md) ·
+[dépendances, SBOM et conteneurs](docs/dependances-images-sbom.md) ·
+[pipeline et provenance](docs/pipeline.md).
+
 Toutes les données sont fictives. L'application contient des défauts de sécurité connus : elle ne doit pas être exposée publiquement.
 
 ## 1. Architecture
@@ -243,6 +250,7 @@ Le seuil se règle avec `ebank.credit.second-approval-threshold` (credit-service
 | Méthode | Route | Droit |
 |---|---|---|
 | POST | `/CREDIT-SERVICE/credits` | CLIENT : dépose une demande (`amount`, `durationMonths`) |
+| GET, POST, PUT, DELETE | `/CUSTOMER-SERVICE/customers[/{id}]` | CONSEILLER : création, lecture, modification, suppression d'un client |
 | GET | `/CREDIT-SERVICE/credits/me` | CLIENT : ses propres demandes |
 | GET | `/CREDIT-SERVICE/credits/{ref}` | propriétaire, CONSEILLER ou ANALYSTE (sinon **403**) |
 | GET | `/CREDIT-SERVICE/credits?status=&from=&to=` | CONSEILLER, ANALYSTE |
@@ -359,7 +367,10 @@ Les événements rejoués ne sont pas dupliqués (contrainte d'unicité sur `eve
 docker-compose.yml          Postgres, Kafka (KRaft), Keycloak
 docker-compose.apps.yml     microservices et front en conteneurs
 docker/                     Dockerfiles (service Java, front Angular) et configuration Nginx
-.github/workflows/ci.yml    pipeline CI/CD
+.github/workflows/          pipeline CI/CD (ci.yml) et analyses de sécurité (security.yml)
+.semgrep/                   règles SAST du projet (.gitleaks.toml : règles de secrets)
+scripts/ci/                 portes de sécurité, SBOM, vérification de la provenance
+docs/                       menaces, politique, résultats des analyses
 infra/                      realm Keycloak, script d'initialisation des bases
 discovery-service/          Eureka
 gateway-service/            Spring Cloud Gateway + sécurité JWT
@@ -372,35 +383,12 @@ angular-front/              application Angular (Keycloak)
 scripts/                    start/stop, scénarios de test, rejeu d'événement
 ```
 
-## 12. DevOps et CI/CD
+## 12. DevSecOps et CI/CD
 
-```mermaid
-flowchart LR
-    P["git push / pull request"] --> B["Java : mvn verify<br/>8 services en parallèle"]
-    P --> F["Angular : npm ci,<br/>tests, build"]
-    P --> C["Validation<br/>Docker Compose"]
-    B --> I["Images Docker<br/>(push sur main)"]
-    F --> I
-    C --> I
-    I --> R["GitHub Container Registry<br/>ghcr.io"]
-```
-
-Le workflow [.github/workflows/ci.yml](.github/workflows/ci.yml) s'exécute à chaque `push` et `pull request` sur `main`.
-
-| Étape | Contenu |
-|---|---|
-| Intégration continue | compilation et tests de chaque microservice (Java 21), tests et build Angular, validation des fichiers Compose |
-| Livraison continue | sur `main` uniquement, si tout réussit : images `ebank-devsecops-<service>` étiquetées `latest` et SHA du commit, publiées sur `ghcr.io` |
-
-Il n'y a pas de serveur cible : le pipeline livre des images, il ne les déploie pas.
-
-| Pratique | Mise en œuvre |
-|---|---|
-| Infrastructure as code | Docker Compose, realm Keycloak et initialisation PostgreSQL versionnés |
-| Conteneurisation | une image par service (utilisateur non root), Angular servi par Nginx |
-| Gestion des secrets | secrets d'infrastructure aléatoires dans `.env` (`scripts/init-env.sh`), hors Git ; `application-local.properties` exclu de Git, du jar et des images ; monté à l'exécution ; publication CI avec `GITHUB_TOKEN` |
-| Automatisation | scripts de démarrage, d'arrêt, de scénarios et de rejeu d'événement |
-| Observabilité | Actuator (`/actuator/health`), Eureka, logs par service, journal d'audit |
+À chaque `push` sur `main` et `lab/**`, et sur les pull requests vers `main` : compilation et tests, Semgrep, Gitleaks,
+Trivy, SBOM CycloneDX et analyse des images. Sur `main`, si toutes les portes passent : attestation de provenance des
+jar, vérification, puis publication des images `ebank-devsecops-<service>` sur `ghcr.io`. Détails :
+[docs/pipeline.md](docs/pipeline.md). Le pipeline livre des images, il ne les déploie pas.
 
 ## 13. Tests
 
@@ -409,8 +397,8 @@ Il n'y a pas de serveur cible : le pipeline livre des images, il ne les déploie
 | credit-service | 10 | bornes du montant et de la durée, motif de refus, décision définitive, quatre yeux |
 | notification-service | 3 | idempotence, événement incomplet |
 | audit-service | 3 | journalisation unique, message illisible |
-| ebank-bot | 13 | conversation de dépôt, démarrage sans clés ni serveurs externes |
-| customer-service | 8 | majorité, dossier unique, motif de refus, décision unique, attribution du rôle, pièce d'identité |
+| ebank-bot | 16 | conversation de dépôt, démarrage sans clés ni serveurs externes, accès à l'assistant (401, 403, 200) |
+| customer-service | 15 | majorité, dossier unique, motif de refus, décision unique, attribution du rôle, pièce d'identité, CRUD des clients et droits |
 | discovery, gateway, ebank | 1 chacun | démarrage du contexte |
 | angular-front | 9 | menus et accès par rôle, composants |
 
