@@ -25,7 +25,7 @@ public class CustomerService {
 
     @McpTool(description = "Get customer by id")
     public Customer findCustomerById(@McpToolParam(description = "The Customer id") Long id){
-        return customerRepository.findById(id).orElseThrow(() ->new RuntimeException("Customer not found"));
+        return existant(id);
     }
     @McpTool(description = "Save a new customer. The id is generated automatically.")
     public Customer saveCustomer(@McpToolParam(description = "The customer name") String name,
