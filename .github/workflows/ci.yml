@@ -2,7 +2,7 @@ name: CI/CD
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'lab/**']
   pull_request:
     branches: [main]
 
@@ -65,12 +65,13 @@ jobs:
   images:
     name: Image - ${{ matrix.service }}
     needs: [backend, frontend, compose, securite]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Sur une pull request, "securite" est ignoré (security.yml s'exécute à part) : l'image est quand même analysée
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write
     strategy:
+      fail-fast: false
       matrix:
         service: [discovery-service, customer-service, ebank-service, credit-service, notification-service, audit-service, gateway-service, ebank-bot, front]
     steps:
@@ -80,17 +81,63 @@ jobs:
         with:
           name: jar-${{ matrix.service }}
           path: ${{ matrix.service }}/target
-      - uses: docker/login-action@v3
+      - name: Installer Trivy (empreinte vérifiée)
+        run: scripts/ci/installer-outils.sh "$RUNNER_TEMP" && echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Construire l'image
+        env:
+          SERVICE: ${{ matrix.service }}
+        run: |
+          if [ "$SERVICE" = front ]; then fichier=docker/front.Dockerfile; else fichier=docker/service.Dockerfile; fi
+          docker build -f "$fichier" --build-arg SERVICE="$SERVICE" -t "ebank/$SERVICE" .
+      - name: Analyser l'image
+        env:
+          SERVICE: ${{ matrix.service }}
+        run: |
+          mkdir -p reports
+          trivy image --quiet --scanners vuln --format json --output "reports/image-$SERVICE.json" "ebank/$SERVICE"
+      - name: Porte de sécurité image
+        run: python3 scripts/ci/vulns.py reports --images --bloquer
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v6
+          name: rapport-image-${{ matrix.service }}
+          path: reports/
+      - name: Conserver l'image analysée pour la publication
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          SERVICE: ${{ matrix.service }}
+        run: docker save "ebank/$SERVICE" | gzip > image.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
-          context: .
-          file: ${{ matrix.service == 'front' && 'docker/front.Dockerfile' || 'docker/service.Dockerfile' }}
-          build-args: SERVICE=${{ matrix.service }}
-          push: true
-          tags: |
-            ghcr.io/${{ github.repository_owner }}/ebank-devsecops-${{ matrix.service }}:latest
-            ghcr.io/${{ github.repository_owner }}/ebank-devsecops-${{ matrix.service }}:${{ github.sha }}
+          name: image-${{ matrix.service }}
+          path: image.tar.gz
+          retention-days: 1
+
+  # Seul job autorisé à écrire : il publie exactement l'image qui a été analysée, sans la reconstruire
+  publication:
+    name: Publication - ${{ matrix.service }}
+    needs: [images]
+    if: ${{ !failure() && !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    strategy:
+      matrix:
+        service: [discovery-service, customer-service, ebank-service, credit-service, notification-service, audit-service, gateway-service, ebank-bot, front]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: image-${{ matrix.service }}
+      - name: Publier sur GHCR
+        env:
+          SERVICE: ${{ matrix.service }}
+          JETON: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$JETON" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker load < image.tar.gz
+          depot="ghcr.io/${GITHUB_REPOSITORY_OWNER}/ebank-devsecops-$SERVICE"
+          for etiquette in latest "$GITHUB_SHA"; do
+            docker tag "ebank/$SERVICE" "$depot:$etiquette"
+            docker push "$depot:$etiquette"
+          done
