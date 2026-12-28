@@ -9,7 +9,8 @@ Priorité :
   P1  exploitation connue (CISA KEV), ou EPSS >= 0,10, ou CRITICAL avec correctif
   P2  CRITICAL sans correctif, ou HIGH avec correctif
   P3  le reste
---bloquer : échoue s'il existe une vulnérabilité CRITICAL (ou présente dans KEV) qui a un correctif.
+--bloquer : échoue s'il existe une vulnérabilité CRITICAL (ou présente dans KEV) qui a un correctif,
+            ou un défaut de Dockerfile HIGH ou CRITICAL (rapport config.json s'il est présent).
 """
 import collections
 import csv
@@ -204,8 +205,14 @@ def main():
         bloquants = [l for l in lignes if l["correctif"] and (l["severite"] == "CRITICAL" or l["kev"] == "oui")]
         for l in bloquants[:10]:
             print(f"::error title=Porte vulnérabilités : {l['cve']}::{court(l)}")
-        if bloquants:
-            print(f"Porte vulnérabilités FERMÉE : {len(bloquants)} résultat(s) bloquant(s).")
+        defauts = []
+        if os.path.exists(config):
+            defauts = [(r["Target"], m) for r in charger(config).get("Results") or []
+                       for m in r.get("Misconfigurations") or [] if m["Severity"] in ("CRITICAL", "HIGH")]
+        for cible, m in defauts:
+            print(f"::error title=Porte Dockerfile : {m['ID']}::{m['Severity']} dans docker/{cible} : {m['Title']}")
+        if bloquants or defauts:
+            print(f"Porte vulnérabilités FERMÉE : {len(bloquants) + len(defauts)} résultat(s) bloquant(s).")
             return 1
         print("Porte vulnérabilités ouverte.")
     return 0

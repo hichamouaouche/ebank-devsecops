@@ -8,6 +8,7 @@
 | Secrets | Gitleaks | au moins un secret hors exception documentée | aucune : tout secret bloque |
 | Dépendances | Trivy | une vulnérabilité `CRITICAL`, ou exploitée activement (CISA KEV), **qui a un correctif** | les autres : matrice de priorisation P1/P2/P3 |
 | Images | Trivy | même règle, sur les paquets système et applicatifs de l'image construite | idem |
+| Dockerfiles | Trivy (`config`) | un défaut `HIGH` ou `CRITICAL` (ex. conteneur en root) | `LOW` : absence de `HEALTHCHECK` dans l'image des services, accepté |
 
 Une vulnérabilité sans correctif ne bloque pas (rien ne pourrait ouvrir la porte) : elle reste visible dans la
 matrice et doit être réévaluée.
