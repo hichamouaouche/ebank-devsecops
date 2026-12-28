@@ -48,7 +48,9 @@ rien publier.
 | Contournement par un administrateur | interdit |
 | Réécriture (force push) et suppression de `main` | interdites |
 
-Une pull request dont une porte est rouge ne peut plus être fusionnée. La relecture par un autre membre reste
+Une pull request dont l'un de ces trois contrôles est rouge ne peut plus être fusionnée. Les tests Java et Angular et
+le scan des images, exécutés par `ci.yml`, ne sont pas obligatoires : s'ils échouent, la fusion reste possible et seule
+la publication sur `main` est bloquée. La relecture par un autre membre reste
 une règle d'équipe, que GitHub n'impose pas ici.
 
 ### Rejouer les contrôles sur son poste
