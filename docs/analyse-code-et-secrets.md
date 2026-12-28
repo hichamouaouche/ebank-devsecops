@@ -50,14 +50,15 @@ acceptées ; leurs empreintes exactes sont listées dans `.gitleaksignore`.
 
 Vérifications faites en local : Keycloak délivre un jeton avec le secret de `.env` et refuse le texte
 `${...}` non remplacé ; `customer-service` démarre et se connecte à PostgreSQL avec le mot de passe de `.env`.
-Le démarrage de l'ensemble des services n'a pas été rejoué.
+L'application complète en conteneurs a ensuite été relancée avec des secrets générés : les 23 vérifications de
+[`test-scenarios.sh`](../scripts/test-scenarios.sh) réussissent (sans le chatbot, qui demande une clé LLM).
 
 ## 6. Après correction (run 52206819511)
 
 | | Avant | Après |
 |---|---|---|
 | Semgrep `ERROR` | 4 | 0 |
-| Semgrep `WARNING` | 14 | 10 (tags d'actions de `ci.yml`, traités avec le durcissement du pipeline) |
+| Semgrep `WARNING` | 14 | 10, puis 0 après le durcissement du pipeline (run 52280229378) |
 | Gitleaks | 23 | 0 |
 
 Une première correction laissait 1 erreur Semgrep (commentaire `nosemgrep` placé sur la mauvaise ligne)
