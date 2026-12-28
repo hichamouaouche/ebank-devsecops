@@ -287,7 +287,7 @@ L'événement est diffusé après le commit en base. Le jeton Keycloak est envoy
 Limites connues :
 - Le bot **Discord** (code du projet précédent) utilise toujours l'agent IA avec les outils clients/comptes et n'est pas authentifié : ne l'activer qu'en environnement de démonstration.
 - Les pièces d'identité sont stockées en base sans chiffrement applicatif ni durée de conservation : n'utiliser que des documents fictifs.
-- Hors ouverture de compte, `customer-service` et `ebank-service` (existants) ne valident pas eux-mêmes le JWT ; ils sont protégés par la Gateway : leurs ports ne doivent pas être exposés.
+- Hors ouverture de compte, `customer-service` ne vérifie le rôle que pour modifier ou supprimer un client ; la lecture et la création, comme tout `ebank-service`, ne sont protégées que par la Gateway : leurs ports ne doivent pas être exposés.
 - La politique de mot de passe (7 caractères, 1 chiffre) est alignée sur les comptes de démonstration : à renforcer avant une mise en ligne.
 
 ## 8. Scénarios à tester
