@@ -8,7 +8,7 @@
 
 [![CI/CD](https://github.com/hichamouaouche/ebank-devsecops/actions/workflows/ci.yml/badge.svg)](https://github.com/hichamouaouche/ebank-devsecops/actions/workflows/ci.yml)
 
-**Projet de module n° 2 : Sécurité des applications**
+**Projet de module n° 2 : Sécurité des applications**<br>
 Master Systèmes Distribués et Intelligence Artificielle · ENSET Mohammedia · Année universitaire 2026-2027
 
 | Réalisé par | Domaine |
