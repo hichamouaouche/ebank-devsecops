@@ -23,6 +23,22 @@ Master Systèmes Distribués et Intelligence Artificielle · ENSET Mohammedia ·
 
 Documents détaillés : [modèle de menaces](docs/modele-menaces.md) · [politique de sécurité du pipeline](docs/politique-securite.md) · [SAST et secrets](docs/analyse-code-et-secrets.md) · [dépendances, SBOM et conteneurs](docs/dependances-images-sbom.md) · [pipeline et provenance](docs/pipeline.md)
 
+## Vidéos de démonstration
+
+Les vidéos sont sans son et les données montrées sont fictives.
+
+**Scénarios de l'application** (3 min 40, [fichier](demo/ebank-demo-scenarios-Hicham-OUAOUCHE-Ilyas-Moussnaoui-Ait-El-Mahjoub-Abdessamad.mp4)). Ouverture de compte, contrôle de conformité, crédit sous 100 000 MAD, dépôt par Telegram, double validation des gros crédits, audit, tableau de bord et assistant.
+
+https://github.com/user-attachments/assets/df768623-7dbe-47b7-a166-9728674bb4b8
+
+**Décisions en temps réel** (53 s, [fichier](demo/ebank-demo-live-Hicham-OUAOUCHE-Ilyas-Moussnaoui-Ait-El-Mahjoub-Abdessamad.mp4)). La cliente et le conseiller côte à côte : une demande acceptée, puis une refusée avec un motif obligatoire.
+
+https://github.com/user-attachments/assets/a3fe67c5-c20a-487d-a584-f7f29e17f95e
+
+**Pipeline de sécurité** (1 min 50, [fichier](demo/ebank-demo-pipeline-Hicham-OUAOUCHE-Ilyas-Moussnaoui-Ait-El-Mahjoub-Abdessamad.mp4)). `main` au vert, portes qui bloquent (Log4j, secret fictif) puis repassent au vert, vérification de la provenance.
+
+https://github.com/user-attachments/assets/b16357b5-f4de-4270-aa36-18d8d260f63f
+
 ## Résumé
 
 Ce rapport présente la sécurisation du cycle de développement et de livraison d'**E-Bank**, une banque en ligne en microservices (Java, Spring Boot, Angular, Kafka, Keycloak). Les menaces de la chaîne logicielle sont d'abord modélisées avec la méthode STRIDE. Un pipeline GitHub Actions durci enchaîne ensuite l'analyse statique (Semgrep), la détection de secrets (Gitleaks), l'analyse des dépendances et des images (Trivy), la production d'un SBOM CycloneDX (Syft) et l'attestation de provenance des artefacts.
@@ -39,6 +55,7 @@ This report describes how the development and delivery process of E-Bank, a micr
 
 ## Sommaire
 
+- [Vidéos de démonstration](#vidéos-de-démonstration)
 - [1. Présentation du projet](#1-présentation-du-projet)
   - [1.1 Objectifs](#11-objectifs)
   - [1.2 Répartition des responsabilités](#12-répartition-des-responsabilités)
