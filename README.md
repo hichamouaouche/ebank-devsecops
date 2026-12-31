@@ -23,6 +23,16 @@ Master Systèmes Distribués et Intelligence Artificielle · ENSET Mohammedia ·
 
 Documents détaillés : [modèle de menaces](docs/modele-menaces.md) · [politique de sécurité du pipeline](docs/politique-securite.md) · [SAST et secrets](docs/analyse-code-et-secrets.md) · [dépendances, SBOM et conteneurs](docs/dependances-images-sbom.md) · [pipeline et provenance](docs/pipeline.md)
 
+## Vidéos de démonstration
+
+Cliquer sur un aperçu ou un titre pour ouvrir la vidéo (MP4, sans son). Les données montrées sont fictives.
+
+| Aperçu | Vidéo | Contenu |
+|---|---|---|
+| <a href="demo/ebank-demo-scenarios-Hicham-OUAOUCHE-Ilyas-Moussnaoui-Ait-El-Mahjoub-Abdessamad.mp4"><img src="docs/images/video-scenarios.jpg" width="280" alt="Aperçu : Scénarios de l'application"></a> | **[Scénarios de l'application](demo/ebank-demo-scenarios-Hicham-OUAOUCHE-Ilyas-Moussnaoui-Ait-El-Mahjoub-Abdessamad.mp4)** (3 min 40) | Ouverture de compte, contrôle de conformité, crédit sous 100 000 MAD, dépôt par Telegram, double validation des gros crédits, audit, tableau de bord et assistant |
+| <a href="demo/ebank-demo-live-Hicham-OUAOUCHE-Ilyas-Moussnaoui-Ait-El-Mahjoub-Abdessamad.mp4"><img src="docs/images/video-live.jpg" width="280" alt="Aperçu : Décisions en temps réel"></a> | **[Décisions en temps réel](demo/ebank-demo-live-Hicham-OUAOUCHE-Ilyas-Moussnaoui-Ait-El-Mahjoub-Abdessamad.mp4)** (53 s) | La cliente et le conseiller côte à côte : une demande acceptée, puis une refusée avec un motif obligatoire |
+| <a href="demo/ebank-demo-pipeline-Hicham-OUAOUCHE-Ilyas-Moussnaoui-Ait-El-Mahjoub-Abdessamad.mp4"><img src="docs/images/video-pipeline.jpg" width="280" alt="Aperçu : Pipeline de sécurité"></a> | **[Pipeline de sécurité](demo/ebank-demo-pipeline-Hicham-OUAOUCHE-Ilyas-Moussnaoui-Ait-El-Mahjoub-Abdessamad.mp4)** (1 min 50) | `main` au vert, portes qui bloquent (Log4j, secret fictif) puis repassent au vert, vérification de la provenance |
+
 ## Résumé
 
 Ce rapport présente la sécurisation du cycle de développement et de livraison d'**E-Bank**, une banque en ligne en microservices (Java, Spring Boot, Angular, Kafka, Keycloak). Les menaces de la chaîne logicielle sont d'abord modélisées avec la méthode STRIDE. Un pipeline GitHub Actions durci enchaîne ensuite l'analyse statique (Semgrep), la détection de secrets (Gitleaks), l'analyse des dépendances et des images (Trivy), la production d'un SBOM CycloneDX (Syft) et l'attestation de provenance des artefacts.
@@ -39,6 +49,7 @@ This report describes how the development and delivery process of E-Bank, a micr
 
 ## Sommaire
 
+- [Vidéos de démonstration](#vidéos-de-démonstration)
 - [1. Présentation du projet](#1-présentation-du-projet)
   - [1.1 Objectifs](#11-objectifs)
   - [1.2 Répartition des responsabilités](#12-répartition-des-responsabilités)
