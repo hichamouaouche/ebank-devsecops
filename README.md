@@ -25,13 +25,19 @@ Documents détaillés : [modèle de menaces](docs/modele-menaces.md) · [politiq
 
 ## Vidéos de démonstration
 
-Cliquer sur un aperçu ou un titre pour ouvrir la vidéo (MP4, sans son). Les données montrées sont fictives.
+Les vidéos sont sans son et les données montrées sont fictives.
 
-| Aperçu | Vidéo | Contenu |
-|---|---|---|
-| <a href="demo/ebank-demo-scenarios-Hicham-OUAOUCHE-Ilyas-Moussnaoui-Ait-El-Mahjoub-Abdessamad.mp4"><img src="docs/images/video-scenarios.jpg" width="280" alt="Aperçu : Scénarios de l'application"></a> | **[Scénarios de l'application](demo/ebank-demo-scenarios-Hicham-OUAOUCHE-Ilyas-Moussnaoui-Ait-El-Mahjoub-Abdessamad.mp4)** (3 min 40) | Ouverture de compte, contrôle de conformité, crédit sous 100 000 MAD, dépôt par Telegram, double validation des gros crédits, audit, tableau de bord et assistant |
-| <a href="demo/ebank-demo-live-Hicham-OUAOUCHE-Ilyas-Moussnaoui-Ait-El-Mahjoub-Abdessamad.mp4"><img src="docs/images/video-live.jpg" width="280" alt="Aperçu : Décisions en temps réel"></a> | **[Décisions en temps réel](demo/ebank-demo-live-Hicham-OUAOUCHE-Ilyas-Moussnaoui-Ait-El-Mahjoub-Abdessamad.mp4)** (53 s) | La cliente et le conseiller côte à côte : une demande acceptée, puis une refusée avec un motif obligatoire |
-| <a href="demo/ebank-demo-pipeline-Hicham-OUAOUCHE-Ilyas-Moussnaoui-Ait-El-Mahjoub-Abdessamad.mp4"><img src="docs/images/video-pipeline.jpg" width="280" alt="Aperçu : Pipeline de sécurité"></a> | **[Pipeline de sécurité](demo/ebank-demo-pipeline-Hicham-OUAOUCHE-Ilyas-Moussnaoui-Ait-El-Mahjoub-Abdessamad.mp4)** (1 min 50) | `main` au vert, portes qui bloquent (Log4j, secret fictif) puis repassent au vert, vérification de la provenance |
+**Scénarios de l'application** (3 min 40, [fichier](demo/ebank-demo-scenarios-Hicham-OUAOUCHE-Ilyas-Moussnaoui-Ait-El-Mahjoub-Abdessamad.mp4)). Ouverture de compte, contrôle de conformité, crédit sous 100 000 MAD, dépôt par Telegram, double validation des gros crédits, audit, tableau de bord et assistant.
+
+https://github.com/user-attachments/assets/df768623-7dbe-47b7-a166-9728674bb4b8
+
+**Décisions en temps réel** (53 s, [fichier](demo/ebank-demo-live-Hicham-OUAOUCHE-Ilyas-Moussnaoui-Ait-El-Mahjoub-Abdessamad.mp4)). La cliente et le conseiller côte à côte : une demande acceptée, puis une refusée avec un motif obligatoire.
+
+https://github.com/user-attachments/assets/a3fe67c5-c20a-487d-a584-f7f29e17f95e
+
+**Pipeline de sécurité** (1 min 50, [fichier](demo/ebank-demo-pipeline-Hicham-OUAOUCHE-Ilyas-Moussnaoui-Ait-El-Mahjoub-Abdessamad.mp4)). `main` au vert, portes qui bloquent (Log4j, secret fictif) puis repassent au vert, vérification de la provenance.
+
+https://github.com/user-attachments/assets/b16357b5-f4de-4270-aa36-18d8d260f63f
 
 ## Résumé
 
